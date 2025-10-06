@@ -1,0 +1,18 @@
+body { font-size: 0.9rem; }
+.table input { width: 100%; border: none; background: transparent; padding: 0 0.25rem; color: inherit; transition: background-color .15s ease, color .15s ease; }
+/* Focus state: dark background + white text regardless of theme for strong contrast */
+.table input:focus { outline: 2px solid var(--bs-primary); background: #1e1f22; color: #fff; }
+.card-header { background: var(--bs-light-bg-subtle, #f8f9fa); }
+.design-column { border-right: 1px solid rgba(0,0,0,0.05); }
+.design-column:last-child { border-right: none; }
+tfoot td { font-weight: 600; }
+.collapse-toggle { cursor: pointer; }
+tbody tr td:last-child .delete-row-btn { visibility: hidden; }
+tbody tr:hover td:last-child .delete-row-btn { visibility: visible; }
+.delete-row-btn { padding: 0.15rem 0.4rem; }
+#summaryBar { z-index: 1030; }
+/* Dark theme tweaks */
+html[data-bs-theme='dark'] .card-header { background: rgba(255,255,255,0.05); }
+html[data-bs-theme='dark'] .table input { color: var(--bs-body-color); }
+html[data-bs-theme='dark'] .table-secondary { background-color: rgba(255,255,255,0.15)!important; }
+html[data-bs-theme='dark'] .design-column { border-color: rgba(255,255,255,0.1); }

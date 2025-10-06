@@ -1,0 +1,72 @@
+mport numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from itertools import permutations
+
+# Raw constraint values for each design
+raw_data = {
+    "Training Time (s)": [125.83, 1935.6, 1875.05],         # DeepAR, EncoderDecoder, ARIMA-LSTM
+    "RMSE": [0.71175, 1.01167, 1.2198],
+    "Inference Time (s)": [0.831395, 0.0007, 0.00028],
+    "Maintainability Index": [64.98, 48.15, 62.23],
+    "Dependencies": [3520, 1116, 2649]
+}
+
+# Constraints' optimization preference
+preferences = {
+    "Training Time (s)": "min",
+    "RMSE": "min",
+    "Inference Time (s)": "min",
+    "Maintainability Index": "max",
+    "Dependencies": "min"
+}
+
+# Design names
+designs = ["DeepAR", "EncoderDecoder", "ARIMA-LSTM"]
+criteria = list(raw_data.keys())
+importance_perms = list(permutations([10, 9, 8, 7, 6]))
+
+# Step 1: Normalize based on preference
+df_raw = pd.DataFrame(raw_data, index=designs)
+df_normalized = pd.DataFrame(index=designs, columns=criteria)
+
+for crit in criteria:
+    col = df_raw[crit].astype(float)
+    min_val, max_val = col.min(), col.max()
+    if preferences[crit] == "max":
+        df_normalized[crit] = 9 * (col - min_val) / (max_val - min_val) + 1
+    else:
+        df_normalized[crit] = 9 * (max_val - col) / (max_val - min_val) + 1
+
+# Step 2: Sensitivity analysis across all 5! = 120 permutations
+scores_per_design = {d: [] for d in designs}
+
+for perm in importance_perms:
+    weights = [w / sum(perm) * 100 for w in perm]  # convert to %
+    score = df_normalized.dot(weights) / 100       # weighted score
+    for d in designs:
+        scores_per_design[d].append(score[d])
+
+# Step 3: Radar Plot
+angles = np.linspace(0, 2 * np.pi, len(importance_perms), endpoint=False).tolist()
+angles += angles[:1]
+
+fig, ax = plt.subplots(figsize=(9, 9), subplot_kw=dict(polar=True))
+
+for design, values in scores_per_design.items():
+    plot_values = values + [values[0]]
+    ax.plot(angles, plot_values, label=design)
+
+# Beautify the chart
+ax.set_theta_offset(np.pi / 2)
+ax.set_theta_direction(-1)
+ax.set_xticks(angles[:-1:10])
+ax.set_xticklabels([f's{i+1}' for i in range(0, len(importance_perms), 10)], fontsize=8)
+ax.set_yticks(np.arange(0, 11, 1))
+ax.set_ylim(0, 10)
+ax.set_title("Sensitivity Analysis with All Constraint Importance Permutations", fontsize=13, weight='bold')
+ax.legend(loc="upper right", fontsize=10)
+ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.6)
+
+plt.tight_layout()
+plt.show()
